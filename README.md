@@ -1,5 +1,3 @@
-<![CDATA[<div align="center">
-
 # 🛡️ ExamGuard
 
 ### Secure Online Examination Platform with Real-Time Proctoring
