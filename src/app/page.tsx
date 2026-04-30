@@ -151,8 +151,8 @@ export default function Home() {
             <span className="font-semibold text-foreground">ExamGuard</span>
           </div>
           <div className="flex gap-8 text-sm text-muted-foreground">
-            <Link href="#" className="hover:text-primary transition-colors">นโยบายความเป็นส่วนตัว</Link>
-            <Link href="#" className="hover:text-primary transition-colors">เงื่อนไขการใช้งาน</Link>
+            <Link href="/privacy" className="hover:text-primary transition-colors">นโยบายความเป็นส่วนตัว</Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">เงื่อนไขการใช้งาน</Link>
           </div>
         </div>
       </footer>
