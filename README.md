@@ -9,15 +9,11 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-<br />
-
 **ExamGuard** คือแพลตฟอร์มจัดสอบออนไลน์ที่มาพร้อมระบบคุมสอบอัจฉริยะ ตรวจจับพฤติกรรมที่น่าสงสัยแบบ Real-Time พร้อมระบบบันทึกคำตอบอัตโนมัติ ออกแบบมาเพื่อความโปร่งใสและปลอดภัยในทุกขั้นตอน
 
 [Getting Started](#-getting-started) · [Features](#-features) · [Architecture](#-architecture) · [API Reference](#-api-reference) · [Database Schema](#-database-schema)
 
 ---
-
-</div>
 
 ## 📑 Table of Contents
 
