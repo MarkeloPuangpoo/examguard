@@ -76,9 +76,11 @@ export default async function ScoresPage({
           </h1>
           <p className="text-xs font-mono text-muted-foreground mt-1">NODE: {room.code} &middot; PROTOCOL: {room.exam.title}</p>
         </div>
-        <Button variant="outline" className="rounded text-xs font-mono border-border bg-muted/30 hover:bg-muted">
-          <Download className="mr-2 h-3.5 w-3.5" /> EXTRACT_CSV
-        </Button>
+        <a href={`/api/reports/export?roomId=${roomId}&type=scores`} download>
+          <Button variant="outline" className="rounded text-xs font-mono border-border bg-muted/30 hover:bg-muted">
+            <Download className="mr-2 h-3.5 w-3.5" /> EXTRACT_CSV
+          </Button>
+        </a>
       </div>
 
       <Card className="premium-card overflow-hidden">

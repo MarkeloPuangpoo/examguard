@@ -8,7 +8,12 @@ export async function submitExam(attemptId: string, isTimeExpired: boolean = fal
   const user = await requireRole("STUDENT")
 
   const attempt = await prisma.examAttempt.findUnique({
-    where: { id: attemptId }
+    where: { id: attemptId },
+    include: { 
+      room: {
+        include: { exam: true }
+      }
+    }
   })
 
   if (!attempt || attempt.studentId !== user.id) {
@@ -17,6 +22,17 @@ export async function submitExam(attemptId: string, isTimeExpired: boolean = fal
 
   if (attempt.status !== "IN_PROGRESS") {
     return { error: "Exam already submitted" }
+  }
+
+  // Server-side time validation
+  const now = new Date()
+  const durationMs = attempt.room.exam.duration * 60 * 1000
+  const gracePeriodMs = 60 * 1000 // 1 minute grace period for network/processing
+  const deadline = new Date(attempt.startedAt.getTime() + durationMs + gracePeriodMs)
+
+  let finalIsTimeExpired = isTimeExpired
+  if (now > deadline) {
+    finalIsTimeExpired = true
   }
 
   // Calculate score for auto-graded questions (CHOICE)
@@ -46,14 +62,14 @@ export async function submitExam(attemptId: string, isTimeExpired: boolean = fal
   await prisma.examAttempt.update({
     where: { id: attemptId },
     data: {
-      status: isTimeExpired ? "TIME_EXPIRED" : "SUBMITTED",
-      submittedAt: new Date(),
+      status: finalIsTimeExpired ? "TIME_EXPIRED" : "SUBMITTED",
+      submittedAt: now,
       score
     }
   })
 
   // If time expired, log it as an event too
-  if (isTimeExpired) {
+  if (finalIsTimeExpired) {
     await prisma.proctorEvent.create({
       data: {
         attemptId,

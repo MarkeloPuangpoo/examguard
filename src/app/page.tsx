@@ -105,7 +105,7 @@ export default function Home() {
                     <p className="text-xs text-muted-foreground">เมื่อสักครู่นี้</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold bg-muted px-2 py-0.5 rounded text-muted-foreground">AUTO-SAVE</span>
+                <span className="text-[10px] font-bold bg-muted px-2 py-0.5 rounded text-muted-foreground">บันทึกอัตโนมัติ</span>
               </div>
             </div>
           </div>

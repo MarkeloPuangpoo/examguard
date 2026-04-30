@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/auth-helpers"
 import prisma from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ShieldAlert, MonitorOff, Copy, FileCode2, Clock, CheckCircle2, Eye, EyeOff, Activity } from "lucide-react"
+import { ArrowLeft, ShieldAlert, MonitorOff, Copy, FileCode2, Clock, CheckCircle2, Eye, EyeOff, Activity, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -79,12 +79,17 @@ export default async function ProctorLogsPage({
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
-        <div>
+        <div className="flex-1">
           <h1 className="text-2xl font-mono font-bold tracking-widest text-foreground flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" /> TELEMETRY LOGS
           </h1>
           <p className="text-xs font-mono text-muted-foreground mt-1">NODE: {room.code} &middot; PROTOCOL: {room.exam.title}</p>
         </div>
+        <a href={`/api/reports/export?roomId=${roomId}&type=logs`} download>
+          <Button variant="outline" className="rounded text-xs font-mono border-border bg-muted/30 hover:bg-muted">
+            <Download className="mr-2 h-3.5 w-3.5" /> EXTRACT_CSV
+          </Button>
+        </a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

@@ -18,7 +18,8 @@ export async function POST(req: NextRequest) {
 
     // Verify the attempt belongs to this user and is IN_PROGRESS
     const attempt = await prisma.examAttempt.findUnique({
-      where: { id: attemptId }
+      where: { id: attemptId },
+      include: { room: { include: { exam: true } } }
     })
 
     if (!attempt || attempt.studentId !== session.user.id) {
@@ -27,6 +28,16 @@ export async function POST(req: NextRequest) {
 
     if (attempt.status !== "IN_PROGRESS") {
       return NextResponse.json({ error: "Exam is no longer in progress" }, { status: 403 })
+    }
+
+    // Time validation for autosave
+    const now = new Date()
+    const durationMs = attempt.room.exam.duration * 60 * 1000
+    const gracePeriodMs = 60 * 1000 // 1 minute grace period
+    const deadline = new Date(attempt.startedAt.getTime() + durationMs + gracePeriodMs)
+
+    if (now > deadline) {
+      return NextResponse.json({ error: "Exam time has expired" }, { status: 403 })
     }
 
     // Upsert the answer

@@ -66,7 +66,7 @@ export default async function StudentDashboard() {
                 <Input 
                   id="code" 
                   name="code" 
-                  placeholder="ABCDEF" 
+                  placeholder="รหัส 6 หลัก" 
                   className="text-center text-4xl font-black uppercase tracking-[0.2em] h-20 bg-muted/30 border-none rounded-2xl focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all"
                   maxLength={6}
                   required
@@ -105,7 +105,7 @@ export default async function StudentDashboard() {
                     <div className="flex items-center gap-4 text-xs text-muted-foreground font-medium">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        <span>{attempt.status === 'COMPLETED' ? 'เสร็จสิ้น' : 'รอดำเนินการ'}</span>
+                        <span>{attempt.status !== 'IN_PROGRESS' ? 'เสร็จสิ้น' : 'รอดำเนินการ'}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-blue-500" />

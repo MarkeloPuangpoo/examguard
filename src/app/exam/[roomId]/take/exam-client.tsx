@@ -45,8 +45,26 @@ export function ExamClient({
   const [timeLeft, setTimeLeft] = useState<number>(0)
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isTimeUp, setIsTimeUp] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(true)
   
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const autoSubmitTriggeredRef = useRef(false)
+
+  // Fullscreen monitor
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(!!document.fullscreenElement)
+    }
+    document.addEventListener("fullscreenchange", handleFsChange)
+    return () => document.removeEventListener("fullscreenchange", handleFsChange)
+  }, [])
+
+  const enterFullscreen = () => {
+    document.documentElement.requestFullscreen().catch(() => {
+      toast.error("ไม่สามารถเข้าสู่โหมดเต็มหน้าจอได้ กรุณาลองใหม่อีกครั้ง")
+    })
+  }
 
   // Timer
   useEffect(() => {
@@ -58,8 +76,12 @@ export function ExamClient({
       const remaining = Math.max(0, Math.floor((end - now) / 1000))
       setTimeLeft(remaining)
 
-      if (remaining === 0) {
-        toast.error("หมดเวลาทำข้อสอบแล้ว ระบบกำลังส่งข้อสอบให้อัตโนมัติ")
+      if (remaining === 0 && !autoSubmitTriggeredRef.current) {
+        autoSubmitTriggeredRef.current = true
+        setIsTimeUp(true)
+        toast.error("หมดเวลาทำข้อสอบแล้ว ระบบกำลังส่งข้อสอบให้อัตโนมัติ", {
+          duration: 10000,
+        })
         handleAutoSubmit()
       }
     }
@@ -76,6 +98,8 @@ export function ExamClient({
   }
 
   const handleAnswerChange = (questionId: string, value: string) => {
+    if (isTimeUp || isSubmitting) return
+
     setAnswers(prev => ({ ...prev, [questionId]: value }))
     setSaveStatus("saving")
 
@@ -99,13 +123,25 @@ export function ExamClient({
 
   const handleAutoSubmit = async () => {
     setIsSubmitting(true)
-    try { await submitExam(attemptId, true) } catch (err) { toast.error("เกิดข้อผิดพลาดในการส่งข้อสอบ"); setIsSubmitting(false) }
+    try { 
+      await submitExam(attemptId, true) 
+    } catch (err) { 
+      console.error("Auto-submit failed:", err)
+      // If redirect fails (e.g. NEXT_REDIRECT error in client components sometimes behaves weirdly)
+      // but usually it works fine.
+    }
   }
 
   const handleManualSubmit = async () => {
+    if (isTimeUp || isSubmitting) return
     if (!confirm("ยืนยันการส่งข้อสอบ? เมื่อส่งแล้วจะไม่สามารถกลับมาแก้ไขได้อีก")) return
     setIsSubmitting(true)
-    try { await submitExam(attemptId, false) } catch (err) { toast.error("เกิดข้อผิดพลาดในการส่งข้อสอบ"); setIsSubmitting(false) }
+    try { 
+      await submitExam(attemptId, false) 
+    } catch (err) { 
+      toast.error("เกิดข้อผิดพลาดในการส่งข้อสอบ")
+      setIsSubmitting(false) 
+    }
   }
 
   const currentQ = questions[currentIdx]
@@ -113,6 +149,42 @@ export function ExamClient({
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] flex flex-col font-sans">
+      {/* Time's Up Overlay */}
+      {isTimeUp && (
+        <div className="fixed inset-0 z-[110] bg-white/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+          <Card className="max-w-md w-full border-none shadow-2xl rounded-3xl p-10 space-y-6 bg-white">
+            <div className="mx-auto h-20 w-20 rounded-full bg-destructive/10 flex items-center justify-center">
+              <Clock className="h-10 w-10 text-destructive animate-pulse" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground">หมดเวลาทำข้อสอบแล้ว</h2>
+            <p className="text-muted-foreground">
+              ระบบกำลังรวบรวมและส่งคำตอบของคุณโดยอัตโนมัติ กรุณารอสักครู่...
+            </p>
+          </Card>
+        </div>
+      )}
+
+      {/* Fullscreen Overlay */}
+      {!isFullscreen && (
+        <div className="fixed inset-0 z-[100] bg-white/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+          <div className="max-w-md space-y-6">
+            <div className="mx-auto h-20 w-20 rounded-full bg-destructive/10 flex items-center justify-center">
+              <ShieldCheck className="h-10 w-10 text-destructive" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground">ออกจากโหมดเต็มหน้าจอ</h2>
+            <p className="text-muted-foreground">
+              เพื่อความโปร่งใสและปลอดภัยในการสอบ ระบบบังคับให้คุณต้องทำข้อสอบในโหมดเต็มหน้าจอเท่านั้น
+            </p>
+            <Button 
+              onClick={enterFullscreen}
+              className="rounded-full bg-primary text-primary-foreground font-bold h-12 px-10 shadow-lg shadow-primary/20"
+            >
+              กลับเข้าสู่โหมดเต็มหน้าจอ
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* ── Exam Header ── */}
       <header className="glass-header sticky top-0 z-50 h-16 flex items-center justify-between px-6">
         <div className="flex items-center gap-4">

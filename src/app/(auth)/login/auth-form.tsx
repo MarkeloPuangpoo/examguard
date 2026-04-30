@@ -95,7 +95,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <form action={handleSubmit} className="space-y-5">
           {mode === "register" && (
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-sm font-medium">ชื่อผู้ใช้งาน</Label>
+              <Label htmlFor="name" className="text-sm font-bold text-foreground">ชื่อผู้ใช้งาน</Label>
               <Input 
                 id="name" 
                 name="name" 
@@ -107,12 +107,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           )}
           
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-medium">อีเมล</Label>
+            <Label htmlFor="email" className="text-sm font-bold text-foreground">อีเมล</Label>
             <Input 
               id="email" 
               name="email" 
               type="email" 
-              placeholder="example@mail.com" 
+              placeholder="อีเมลของคุณ" 
               required 
               className="h-11 rounded-xl border-border bg-muted/20 focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all"
             />
@@ -120,7 +120,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-sm font-medium">รหัสผ่าน</Label>
+              <Label htmlFor="password" className="text-sm font-bold text-foreground">รหัสผ่าน</Label>
             </div>
             <Input 
               id="password" 
